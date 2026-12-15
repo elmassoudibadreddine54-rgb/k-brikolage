@@ -1,0 +1,229 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 2 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidTrackingCode(code) {
+      return code is string && code.size() >= 6 && code.size() <= 20 && code.matches('^BRI-[A-Z0-9]{4,12}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'ossamarayan22@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // Validation Blueprint: ServiceItem
+    function isValidService(data) {
+      return data.keys().hasAll([
+        'id', 'icon', 'category', 'titleFr', 'titleAr', 'descFr', 'descAr',
+        'priceLabelFr', 'priceLabelAr', 'minPrice', 'maxPrice', 'diagnosticFee',
+        'isQuoteOnly', 'sortOrder', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'id', 'icon', 'category', 'titleFr', 'titleAr', 'descFr', 'descAr',
+        'priceLabelFr', 'priceLabelAr', 'minPrice', 'maxPrice', 'diagnosticFee',
+        'isQuoteOnly', 'sortOrder', 'updatedAt'
+      ]) &&
+      isValidId(data.id) &&
+      data.icon is string && data.icon.size() >= 2 && data.icon.size() <= 40 &&
+      data.category in ['home', 'electronics', 'climate_energy', 'security_net'] &&
+      data.titleFr is string && data.titleFr.size() >= 2 && data.titleFr.size() <= 100 &&
+      data.titleAr is string && data.titleAr.size() >= 2 && data.titleAr.size() <= 100 &&
+      data.descFr is string && data.descFr.size() >= 5 && data.descFr.size() <= 260 &&
+      data.descAr is string && data.descAr.size() >= 5 && data.descAr.size() <= 260 &&
+      data.priceLabelFr is string && data.priceLabelFr.size() >= 3 && data.priceLabelFr.size() <= 120 &&
+      data.priceLabelAr is string && data.priceLabelAr.size() >= 3 && data.priceLabelAr.size() <= 120 &&
+      data.minPrice is number && data.minPrice >= 0 && data.minPrice <= 50000 &&
+      data.maxPrice is number && data.maxPrice >= data.minPrice && data.maxPrice <= 100000 &&
+      data.diagnosticFee is number && data.diagnosticFee >= 0 && data.diagnosticFee <= 5000 &&
+      data.isQuoteOnly is bool &&
+      data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 100 &&
+      data.updatedAt == request.time;
+    }
+
+    // Validation Blueprint: ServiceZone
+    function isValidZone(data) {
+      return data.keys().hasAll([
+        'id', 'nameFr', 'nameAr', 'travelFeeMad', 'etaFr', 'etaAr', 'lat', 'lng', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'id', 'nameFr', 'nameAr', 'travelFeeMad', 'etaFr', 'etaAr', 'lat', 'lng', 'updatedAt'
+      ]) &&
+      isValidId(data.id) &&
+      data.nameFr is string && data.nameFr.size() >= 2 && data.nameFr.size() <= 80 &&
+      data.nameAr is string && data.nameAr.size() >= 2 && data.nameAr.size() <= 80 &&
+      data.travelFeeMad is number && data.travelFeeMad >= 0 && data.travelFeeMad <= 5000 &&
+      data.etaFr is string && data.etaFr.size() >= 2 && data.etaFr.size() <= 60 &&
+      data.etaAr is string && data.etaAr.size() >= 2 && data.etaAr.size() <= 60 &&
+      data.lat is number && data.lat >= 25 && data.lat <= 36 &&
+      data.lng is number && data.lng >= -12 && data.lng <= -1 &&
+      data.updatedAt == request.time;
+    }
+
+    // Validation Blueprint: ServiceRequest (Private PII)
+    function isValidRequest(data) {
+      return data.keys().hasAll([
+        'trackingCode', 'customerName', 'phone', 'zoneId', 'neighborhood',
+        'serviceId', 'serviceLabelFr', 'serviceLabelAr', 'description',
+        'preferredDateTime', 'estimatedRange', 'photoName', 'status',
+        'technicianNote', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'trackingCode', 'customerName', 'phone', 'zoneId', 'neighborhood',
+        'serviceId', 'serviceLabelFr', 'serviceLabelAr', 'description',
+        'preferredDateTime', 'estimatedRange', 'photoName', 'status',
+        'technicianNote', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidTrackingCode(data.trackingCode) &&
+      data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 80 &&
+      data.phone is string && data.phone.size() >= 8 && data.phone.size() <= 25 &&
+      isValidId(data.zoneId) &&
+      data.neighborhood is string && data.neighborhood.size() >= 2 && data.neighborhood.size() <= 100 &&
+      isValidId(data.serviceId) &&
+      data.serviceLabelFr is string && data.serviceLabelFr.size() >= 2 && data.serviceLabelFr.size() <= 100 &&
+      data.serviceLabelAr is string && data.serviceLabelAr.size() >= 2 && data.serviceLabelAr.size() <= 100 &&
+      data.description is string && data.description.size() >= 5 && data.description.size() <= 1000 &&
+      data.preferredDateTime is string && data.preferredDateTime.size() >= 4 && data.preferredDateTime.size() <= 60 &&
+      data.estimatedRange is string && data.estimatedRange.size() >= 2 && data.estimatedRange.size() <= 80 &&
+      data.photoName is string && data.photoName.size() <= 140 &&
+      data.status in ['received', 'en_route', 'completed'] &&
+      data.technicianNote is string && data.technicianNote.size() <= 300 &&
+      data.createdAt is timestamp &&
+      data.updatedAt == request.time;
+    }
+
+    // Validation Blueprint: TrackingTicket (PII-free public mirror)
+    function isValidTracking(data) {
+      return data.keys().hasAll([
+        'trackingCode', 'requestId', 'serviceId', 'serviceLabelFr', 'serviceLabelAr',
+        'zoneName', 'preferredDateTime', 'status', 'technicianNote', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'trackingCode', 'requestId', 'serviceId', 'serviceLabelFr', 'serviceLabelAr',
+        'zoneName', 'preferredDateTime', 'status', 'technicianNote', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidTrackingCode(data.trackingCode) &&
+      isValidId(data.requestId) &&
+      isValidId(data.serviceId) &&
+      data.serviceLabelFr is string && data.serviceLabelFr.size() >= 2 && data.serviceLabelFr.size() <= 100 &&
+      data.serviceLabelAr is string && data.serviceLabelAr.size() >= 2 && data.serviceLabelAr.size() <= 100 &&
+      data.zoneName is string && data.zoneName.size() >= 2 && data.zoneName.size() <= 80 &&
+      data.preferredDateTime is string && data.preferredDateTime.size() >= 4 && data.preferredDateTime.size() <= 60 &&
+      data.status in ['received', 'en_route', 'completed'] &&
+      data.technicianNote is string && data.technicianNote.size() <= 300 &&
+      data.createdAt is timestamp &&
+      data.updatedAt == request.time;
+    }
+
+    // Validation Blueprint: CustomerReview
+    function isValidReview(data) {
+      return data.keys().hasAll([
+        'authorName', 'neighborhood', 'serviceLabel', 'rating', 'comment', 'createdAt'
+      ]) && data.keys().hasOnly([
+        'authorName', 'neighborhood', 'serviceLabel', 'rating', 'comment', 'createdAt'
+      ]) &&
+      data.authorName is string && data.authorName.size() >= 2 && data.authorName.size() <= 60 &&
+      data.neighborhood is string && data.neighborhood.size() >= 2 && data.neighborhood.size() <= 80 &&
+      data.serviceLabel is string && data.serviceLabel.size() >= 2 && data.serviceLabel.size() <= 100 &&
+      data.rating is int && data.rating >= 1 && data.rating <= 5 &&
+      data.comment is string && data.comment.size() >= 5 && data.comment.size() <= 500 &&
+      data.createdAt == request.time;
+    }
+
+    // Collection: /services/{serviceId}
+    match /services/{serviceId} {
+      allow get: if isValidId(serviceId);
+      allow list: if true;
+      allow create: if isValidId(serviceId) && isValidService(incoming()) && incoming().id == serviceId && isAdmin();
+      allow update: if isValidId(serviceId) && isValidService(incoming()) && incoming().id == existing().id && isAdmin();
+      allow delete: if isValidId(serviceId) && isAdmin();
+    }
+
+    // Collection: /zones/{zoneId}
+    match /zones/{zoneId} {
+      allow get: if isValidId(zoneId);
+      allow list: if true;
+      allow create: if isValidId(zoneId) && isValidZone(incoming()) && incoming().id == zoneId && isAdmin();
+      allow update: if isValidId(zoneId) && isValidZone(incoming()) && incoming().id == existing().id && isAdmin();
+      allow delete: if isValidId(zoneId) && isAdmin();
+    }
+
+    // Collection: /requests/{requestId} (Private PII - Admin only read/update/delete)
+    match /requests/{requestId} {
+      allow get: if isValidId(requestId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(requestId) &&
+        isValidRequest(incoming()) &&
+        incoming().status == 'received' &&
+        incoming().technicianNote == '' &&
+        incoming().createdAt == request.time &&
+        existsAfter(/databases/$(database)/documents/tracking/$(incoming().trackingCode));
+      allow update: if isValidId(requestId) &&
+        isValidRequest(incoming()) &&
+        isAdmin() &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().trackingCode == existing().trackingCode &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'technicianNote', 'updatedAt']);
+      allow delete: if isValidId(requestId) && isAdmin();
+    }
+
+    // Collection: /tracking/{trackingCode} (PII-free lookup by exact code)
+    match /tracking/{trackingCode} {
+      allow get: if isValidTrackingCode(trackingCode);
+      allow list: if isAdmin();
+      allow create: if isValidTrackingCode(trackingCode) &&
+        isValidTracking(incoming()) &&
+        incoming().trackingCode == trackingCode &&
+        incoming().status == 'received' &&
+        incoming().technicianNote == '' &&
+        incoming().createdAt == request.time &&
+        existsAfter(/databases/$(database)/documents/requests/$(incoming().requestId));
+      allow update: if isValidTrackingCode(trackingCode) &&
+        isValidTracking(incoming()) &&
+        isAdmin() &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().trackingCode == existing().trackingCode &&
+        incoming().requestId == existing().requestId &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'technicianNote', 'updatedAt']);
+      allow delete: if isValidTrackingCode(trackingCode) && isAdmin();
+    }
+
+    // Collection: /reviews/{reviewId}
+    match /reviews/{reviewId} {
+      allow get: if isValidId(reviewId);
+      allow list: if true;
+      allow create: if isValidId(reviewId) && isValidReview(incoming());
+      allow update: if false;
+      allow delete: if isValidId(reviewId) && isAdmin();
+    }
+
+    // Collection: /admins/{adminUid}
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && request.auth.uid == adminUid;
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+  }
+}

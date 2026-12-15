@@ -1,0 +1,182 @@
+{
+  "entities": {
+    "ServiceItem": {
+      "title": "ServiceItem",
+      "description": "Home repair service entry with bilingual labels and MAD pricing.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 2, "maxLength": 64, "pattern": "^[a-z0-9_\\-]+$" },
+        "icon": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "category": { "type": "string", "enum": ["home", "electronics", "climate_energy", "security_net"] },
+        "titleFr": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "titleAr": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "descFr": { "type": "string", "minLength": 5, "maxLength": 260 },
+        "descAr": { "type": "string", "minLength": 5, "maxLength": 260 },
+        "priceLabelFr": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "priceLabelAr": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "minPrice": { "type": "number" },
+        "maxPrice": { "type": "number" },
+        "diagnosticFee": { "type": "number" },
+        "isQuoteOnly": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "icon",
+        "category",
+        "titleFr",
+        "titleAr",
+        "descFr",
+        "descAr",
+        "priceLabelFr",
+        "priceLabelAr",
+        "minPrice",
+        "maxPrice",
+        "diagnosticFee",
+        "isQuoteOnly",
+        "sortOrder",
+        "updatedAt"
+      ]
+    },
+    "ServiceZone": {
+      "title": "ServiceZone",
+      "description": "Coverage zone around Ouarzazate with travel fee in MAD.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 2, "maxLength": 64, "pattern": "^[a-z0-9_\\-]+$" },
+        "nameFr": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "nameAr": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "travelFeeMad": { "type": "number" },
+        "etaFr": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "etaAr": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "nameFr", "nameAr", "travelFeeMad", "etaFr", "etaAr", "lat", "lng", "updatedAt"]
+    },
+    "ServiceRequest": {
+      "title": "ServiceRequest",
+      "description": "Private repair booking submitted by a client.",
+      "type": "object",
+      "properties": {
+        "trackingCode": { "type": "string", "minLength": 6, "maxLength": 20, "pattern": "^BRI-[A-Z0-9]{4,12}$" },
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "phone": { "type": "string", "minLength": 8, "maxLength": 25 },
+        "zoneId": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "neighborhood": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "serviceId": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "serviceLabelFr": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "serviceLabelAr": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "description": { "type": "string", "minLength": 5, "maxLength": 1000 },
+        "preferredDateTime": { "type": "string", "minLength": 4, "maxLength": 60 },
+        "estimatedRange": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "photoName": { "type": "string", "maxLength": 140 },
+        "status": { "type": "string", "enum": ["received", "en_route", "completed"] },
+        "technicianNote": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "trackingCode",
+        "customerName",
+        "phone",
+        "zoneId",
+        "neighborhood",
+        "serviceId",
+        "serviceLabelFr",
+        "serviceLabelAr",
+        "description",
+        "preferredDateTime",
+        "estimatedRange",
+        "photoName",
+        "status",
+        "technicianNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TrackingTicket": {
+      "title": "TrackingTicket",
+      "description": "Public tracking projection without personal contact fields.",
+      "type": "object",
+      "properties": {
+        "trackingCode": { "type": "string", "minLength": 6, "maxLength": 20, "pattern": "^BRI-[A-Z0-9]{4,12}$" },
+        "requestId": { "type": "string", "minLength": 6, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "serviceId": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "serviceLabelFr": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "serviceLabelAr": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "zoneName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "preferredDateTime": { "type": "string", "minLength": 4, "maxLength": 60 },
+        "status": { "type": "string", "enum": ["received", "en_route", "completed"] },
+        "technicianNote": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "trackingCode",
+        "requestId",
+        "serviceId",
+        "serviceLabelFr",
+        "serviceLabelAr",
+        "zoneName",
+        "preferredDateTime",
+        "status",
+        "technicianNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CustomerReview": {
+      "title": "CustomerReview",
+      "description": "Client review with rating and neighborhood.",
+      "type": "object",
+      "properties": {
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "neighborhood": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "serviceLabel": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "rating": { "type": "number" },
+        "comment": { "type": "string", "minLength": 5, "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorName", "neighborhood", "serviceLabel", "rating", "comment", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Admin role directory entry.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["admin"] }
+      },
+      "required": ["email", "role"]
+    }
+  },
+  "firestore": {
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/ServiceItem" },
+      "description": "Editable service catalog and pricing."
+    },
+    "/zones/{zoneId}": {
+      "schema": { "$ref": "#/entities/ServiceZone" },
+      "description": "Editable service zones and travel fees."
+    },
+    "/requests/{requestId}": {
+      "schema": { "$ref": "#/entities/ServiceRequest" },
+      "description": "Private repair requests readable only by admins."
+    },
+    "/tracking/{trackingCode}": {
+      "schema": { "$ref": "#/entities/TrackingTicket" },
+      "description": "Public status lookup by tracking code."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/CustomerReview" },
+      "description": "Public customer reviews."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin user registry."
+    }
+  }
+}

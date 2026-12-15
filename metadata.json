@@ -1,0 +1,6 @@
+{
+  "name": "Bricolage Ouarzazate – Réparation et Dépannage à Domicile",
+  "description": "Service de dépannage et réparation à domicile à Ouarzazate, Maroc : électroménager, climatisation, caméras de surveillance, électricité, plomberie, informatique, téléphones et énergie solaire.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
