@@ -73,7 +73,7 @@ export function GalleryReviewsFaqSection({
     <>
       {/* Before / After Showcase + Customer Reviews */}
       <section className="py-16 sm:py-20 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
           {/* Before/After Cases */}
           <div className="space-y-8">
             <div className="max-w-2xl space-y-2.5">

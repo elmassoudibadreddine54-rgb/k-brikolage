@@ -115,7 +115,7 @@ export function ZonesAndContactMap({
       id="zones"
       className="py-16 sm:py-20 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
+      <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
         {/* Zones Header + Grid */}
         <div className="space-y-8">
           <div className="max-w-2xl space-y-2.5">

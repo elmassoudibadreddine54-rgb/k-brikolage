@@ -18,7 +18,7 @@ export function ProcessAndBusinessSection({ lang }: ProcessAndBusinessSectionPro
     <>
       {/* How It Works (4 Steps) */}
       <section className="py-16 sm:py-20 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl space-y-2.5 mb-12">
             <p className="text-sm font-bold text-orange-600 dark:text-orange-400">
               {t.howItWorks.eyebrow}
@@ -51,7 +51,7 @@ export function ProcessAndBusinessSection({ lang }: ProcessAndBusinessSectionPro
 
       {/* Why Choose Us + Technician Proof Photo */}
       <section className="py-16 sm:py-20 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
             <div className="lg:col-span-5 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-[#0e203b] min-h-[280px]">
               {!imgFailed ? (
@@ -109,7 +109,7 @@ export function ProcessAndBusinessSection({ lang }: ProcessAndBusinessSectionPro
         id="business"
         className="py-16 sm:py-20 bg-[#0e203b] text-white border-t border-slate-800"
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
             <div className="max-w-2xl space-y-2.5">
               <p className="text-sm font-bold text-orange-400">{t.business.eyebrow}</p>
